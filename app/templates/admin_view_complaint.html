@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint #{{ complaint.id }} - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Complaint #{{ complaint.id }}</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="complaint-detail-grid">
+        <!-- Main Details -->
+        <div class="card">
+            <h2>Complaint Details</h2>
+            <div class="detail-row">
+                <span class="label">Submitted By:</span>
+                <span>{{ complaint.user.username }} ({{ complaint.user.email }})</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Category:</span>
+                <span class="category-badge">{{ complaint.category }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Current Status:</span>
+                <span class="status-badge status-{{ complaint.status.lower().replace(' ', '-') }}">{{ complaint.status }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Location:</span>
+                <span>{{ complaint.location }}</span>
+            </div>
+            {% if complaint.latitude and complaint.longitude %}
+            <div class="detail-row">
+                <span class="label">Coordinates:</span>
+                <span>{{ complaint.latitude }}, {{ complaint.longitude }}</span>
+            </div>
+            {% endif %}
+            <div class="detail-row">
+                <span class="label">Submitted:</span>
+                <span>{{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Last Updated:</span>
+                <span>{{ complaint.updated_at.strftime('%B %d, %Y at %I:%M %p') if complaint.updated_at else 'N/A' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Days Pending:</span>
+                <span class="{% if complaint.get_days_pending() > 7 %}text-danger{% endif %}">{{ complaint.get_days_pending() }} days</span>
+            </div>
+        </div>
+
+        <!-- Image -->
+        {% if complaint.image_path %}
+        <div class="card">
+            <h2>Uploaded Image</h2>
+            <div class="complaint-image">
+                <img src="{{ url_for('static', filename=complaint.image_path) }}" alt="Complaint Image">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Description -->
+    <div class="card">
+        <h2>Description</h2>
+        <p class="description-text">{{ complaint.description }}</p>
+    </div>
+
+    <!-- Update Status Form -->
+    <div class="card">
+        <h2>Update Complaint Status</h2>
+        <form method="POST" action="{{ url_for('admin.update_complaint_status', complaint_id=complaint.id) }}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="status">New Status *</label>
+                    <select id="status" name="status" class="form-control" required>
+                        {% for stat in statuses %}
+                        <option value="{{ stat }}" {% if stat == complaint.status %}selected{% endif %}>{{ stat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="admin_notes">Admin Notes</label>
+                <textarea id="admin_notes" name="admin_notes" class="form-control" rows="4" 
+                          placeholder="Add notes about actions taken...">{{ complaint.admin_notes or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Status</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Previous Admin Notes -->
+    {% if complaint.admin_notes %}
+    <div class="card">
+        <h2>Previous Admin Notes</h2>
+        <p class="description-text">{{ complaint.admin_notes }}</p>
+        {% if complaint.resolved_at %}
+        <p class="text-muted">Resolved on: {{ complaint.resolved_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

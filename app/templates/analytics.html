@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Analytics Dashboard</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <!-- Overall Statistics -->
+    <div class="card">
+        <h2>Overall Statistics</h2>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>{{ stats.total }}</h3>
+                    <p>Total Complaints</p>
+                </div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-info">
+                    <h3>{{ stats.pending }}</h3>
+                    <p>Pending ({{ (stats.pending / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%)</p>
+                </div>
+            </div>
+            <div class="stat-card in-progress">
+                <div class="stat-icon">🔄</div>
+                <div class="stat-info">
+                    <h3>{{ stats.in_progress }}</h3>
+                    <p>In Progress ({{ (stats.in_progress / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%)</p>
+                </div>
+            </div>
+            <div class="stat-card resolved">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>{{ stats.resolved }}</h3>
+                    <p>Resolved ({{ (stats.resolved / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category-wise Statistics -->
+    <div class="card">
+        <h2>Category-wise Breakdown</h2>
+        {% if category_stats %}
+        <div class="category-stats">
+            {% for category, count in category_stats.items() %}
+            <div class="category-stat-item">
+                <div class="category-stat-header">
+                    <span class="category-badge">{{ category }}</span>
+                    <span class="category-count">{{ count }} complaints</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ (count / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%"></div>
+                </div>
+                <div class="category-percentage">{{ (count / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>No complaints data available.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Resolution Rate -->
+    <div class="card">
+        <h2>Resolution Performance</h2>
+        <div class="resolution-stats">
+            <div class="resolution-item">
+                <h3>Resolution Rate</h3>
+                <div class="big-stat">{{ (stats.resolved / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+                <p>{{ stats.resolved }} out of {{ stats.total }} complaints resolved</p>
+            </div>
+            <div class="resolution-item">
+                <h3>Pending Rate</h3>
+                <div class="big-stat text-warning">{{ (stats.pending / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+                <p>{{ stats.pending }} complaints awaiting action</p>
+            </div>
+            <div class="resolution-item">
+                <h3>In Progress</h3>
+                <div class="big-stat text-info">{{ (stats.in_progress / stats.total * 100)|round(1) if stats.total > 0 else 0 }}%</div>
+                <p>{{ stats.in_progress }} complaints being worked on</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.category-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.category-stat-item {
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.category-stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.category-count {
+    font-weight: 600;
+    color: #495057;
+}
+
+.progress-bar {
+    height: 24px;
+    background: #e9ecef;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #007bff, #0056b3);
+    transition: width 0.3s ease;
+}
+
+.category-percentage {
+    text-align: right;
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.resolution-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+    text-align: center;
+}
+
+.resolution-item h3 {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.big-stat {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #28a745;
+    margin: 0.5rem 0;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+}
+</style>
+{% endblock %}

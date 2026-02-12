@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Complaint Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Complaint #{{ complaint.id }}</h1>
+        <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+
+    <div class="complaint-detail-grid">
+        <!-- Main Details -->
+        <div class="card">
+            <h2>Complaint Details</h2>
+            <div class="detail-row">
+                <span class="label">Category:</span>
+                <span class="category-badge">{{ complaint.category }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Status:</span>
+                <span class="status-badge status-{{ complaint.status.lower().replace(' ', '-') }}">{{ complaint.status }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Location:</span>
+                <span>{{ complaint.location }}</span>
+            </div>
+            {% if complaint.latitude and complaint.longitude %}
+            <div class="detail-row">
+                <span class="label">Coordinates:</span>
+                <span>{{ complaint.latitude }}, {{ complaint.longitude }}</span>
+            </div>
+            {% endif %}
+            <div class="detail-row">
+                <span class="label">Submitted:</span>
+                <span>{{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Last Updated:</span>
+                <span>{{ complaint.updated_at.strftime('%B %d, %Y at %I:%M %p') if complaint.updated_at else 'N/A' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="label">Days Pending:</span>
+                <span>{{ complaint.get_days_pending() }} days</span>
+            </div>
+        </div>
+
+        <!-- Image -->
+        {% if complaint.image_path %}
+        <div class="card">
+            <h2>Uploaded Image</h2>
+            <div class="complaint-image">
+                <img src="{{ url_for('static', filename=complaint.image_path) }}" alt="Complaint Image">
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Description -->
+    <div class="card">
+        <h2>Description</h2>
+        <p class="description-text">{{ complaint.description }}</p>
+    </div>
+
+    <!-- Admin Notes -->
+    {% if complaint.admin_notes %}
+    <div class="card">
+        <h2>Admin Notes</h2>
+        <p class="description-text">{{ complaint.admin_notes }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Actions -->
+    {% if complaint.is_pending() %}
+    <div class="card">
+        <form method="POST" action="{{ url_for('citizen.delete_complaint', complaint_id=complaint.id) }}" 
+              onsubmit="return confirm('Are you sure you want to delete this complaint?');">
+            <button type="submit" class="btn btn-danger">Delete Complaint</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

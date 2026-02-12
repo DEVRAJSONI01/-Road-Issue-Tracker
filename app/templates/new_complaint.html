@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Submit New Complaint{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Submit New Complaint</h1>
+        <p>Help us improve infrastructure by reporting issues</p>
+    </div>
+
+    <div class="card">
+        <form method="POST" action="{{ url_for('citizen.create_complaint') }}" enctype="multipart/form-data" id="complaintForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="category">Issue Category *</label>
+                    <select id="category" name="category" class="form-control" required>
+                        <option value="">Select a category</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" name="location" class="form-control" 
+                           placeholder="E.g., MG Road, Bangalore" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description *</label>
+                <textarea id="description" name="description" class="form-control" rows="4" 
+                          placeholder="Describe the issue in detail..." required></textarea>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="latitude">Latitude (Optional)</label>
+                    <input type="number" step="any" id="latitude" name="latitude" class="form-control" 
+                           placeholder="12.9716">
+                    <button type="button" class="btn-link" onclick="getLocation()">📍 Use My Location</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="longitude">Longitude (Optional)</label>
+                    <input type="number" step="any" id="longitude" name="longitude" class="form-control" 
+                           placeholder="77.5946">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Upload Image (Optional)</label>
+                <input type="file" id="image" name="image" class="form-control" 
+                       accept="image/png,image/jpeg,image/jpg,image/gif">
+                <small class="form-text">Max file size: 5MB. Allowed formats: PNG, JPG, JPEG, GIF</small>
+                <div id="imagePreview" class="image-preview"></div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Submit Complaint</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/complaint.js') }}"></script>
+{% endblock %}
